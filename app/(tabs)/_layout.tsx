@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
 import React, { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Dimensions,
   Modal,
@@ -22,93 +23,52 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
 
   const menuSections = [
-    {
-      title: "Account",
-      icon: "person-circle-outline",
-      items: [
-        { label: "Account Type", route: "/(tabs)/Account/accountType" },
-        { label: "Head", route: "/(tabs)/Account/head" },
-        { label: "Organization", route: "/(tabs)/Account/organization" },
-        { label: "Project", route: "/(tabs)/Account/project" },
-        { label: "Account", route: "/(tabs)/Account/account" },
-      ],
-    },
-    {
-      title: "CRM",
-      icon: "people-outline",
-      items: [
-        { label: "User Management", route: "/(tabs)/CRM/userManagement" },
-      ],
-    },
-    {
-      title: "Transaction",
-      icon: "people-outline",
-      items: [
-        { label: "Transaction Approval", route: "/(tabs)/Transaction/TransactionApproval" },
-      ],
-    },
-    {
-      title: "HR",
-      icon: "business-outline",
-      items: [
-        { label: "Departments", route: "/(tabs)/HR/departments" },
-        { label: "Designations", route: "/(tabs)/HR/designations" },
-        { label: "Job Postings", route: "/(tabs)/HR/jobPostings" },
-        { label: "Applicant", route: "/(tabs)/HR/applicant" },
-        { label: "Employee", route: "/(tabs)/HR/employee" },
-        { label: "Coming soon Leave Type", route: "/(tabs)/HR/leaveType" },
-        { label: "Coming soon Holiday", route: "/(tabs)/HR/holiday" },
-      ],
-    },
-    {
-      title: "Payroll",
-      icon: "cash-outline",
-      items: [
-        { label: "Salary Component", route: "/(tabs)/Payroll/SalaryComponent" },
-        { label: "Payroll Period", route: "/(tabs)/Payroll/PayrollPeriod" },
-        { label: "Salary Payment", route: "/(tabs)/Payroll/SalaryPayment" },
-        { label: "Employee Loan", route: "/(tabs)/Payroll/EmployeeLoan" },
-        { label: "Payroll Generation", route: "/(tabs)/Payroll/PayrollGeneration" },
-        { label: "Employee Salary", route: "/(tabs)/Payroll/EmployeeSalary" },
-        { label: "Payroll Reports", route: "/(tabs)/Payroll/PayrollReports" },
-        { label: "Overtime & Bonus", route: "/(tabs)/Payroll/OvertimeBonus" },
-      ],
-    },
-    {
-      title: "Sales",
-      icon: "cash-outline",
-      items: [
-        { label: "Dashboard", route: "/(tabs)/Sales/Dashboard" },
-        { label: "Customers", route: "/(tabs)/Sales/Customers" },
-        { label: "Customer Groups", route: "/(tabs)/Sales/CustomerGroups" },
-        { label: "Products", route: "/(tabs)/Sales/Products" },
-        { label: "Price Rules", route: "/(tabs)/Sales/PriceRules" },
-        { label: "Salespersons", route: "/(tabs)/Sales/Salespersons" },
-        { label: "Quotations", route: "/(tabs)/Sales/Quotations" },
-        { label: "Orders", route: "/(tabs)/Sales/Orders" },
-        { label: "Deliveries", route: "/(tabs)/Sales/Deliveries" },
-        { label: "Invoices", route: "/(tabs)/Sales/Invoices" },
-        { label: "Payments", route: "/(tabs)/Sales/Payments" },
-        { label: "Credit Notes", route: "/(tabs)/Sales/CreditNotes" },
-        { label: "Commissions", route: "/(tabs)/Sales/Commissions" },
-        { label: "Reports", route: "/(tabs)/Sales/Reports" },
-      ],
-    },
-    {
-      title: "Inventory",
-      icon: "cube-outline",
-      items: [{ label: "Coming soon", route: "/(tabs)/Inventory/products" }],
-    },
-    {
-      title: "Purchase",
-      icon: "cart-outline",
-      items: [{ label: "Coming soon", route: "/(tabs)/Purchase/orders" }],
-    },
-    {
-      title: "Security",
-      icon: "shield-outline",
-      items: [{ label: "Coming soon", route: "/(tabs)/Security/users" }],
-    },
+    { title: "Dashboard", icon: "grid-outline", items: [{ label: "Dashboard", route: "/(tabs)/dashboard" }] },
+    { title: "Account", icon: "person-circle-outline", items: [
+      { label: "Accounts", route: "/(tabs)/Account/account" }, { label: "Head", route: "/(tabs)/Account/head" },
+      { label: "Account Type", route: "/(tabs)/Account/accountType" }, { label: "Organization", route: "/(tabs)/Account/organization" },
+      { label: "Project", route: "/(tabs)/Account/project" }, { label: "Posting Setup — Coming soon", route: "/(tabs)/Account/postingSetup" },
+    ] },
+    { title: "HR", icon: "business-outline", items: [
+      { label: "Departments", route: "/(tabs)/HR/departments" }, { label: "Designation", route: "/(tabs)/HR/designations" },
+      { label: "Employees", route: "/(tabs)/HR/employee" }, { label: "Applicants", route: "/(tabs)/HR/applicant" },
+      { label: "Job Postings", route: "/(tabs)/HR/jobPostings" }, { label: "Interviews", route: "/(tabs)/HR/interviews" },
+      { label: "LeaveTypes", route: "/(tabs)/HR/leaveType" }, { label: "Leave Requests — Coming soon", route: "/(tabs)/HR/leaveRequests" },
+      { label: "Attendance — Coming soon", route: "/(tabs)/HR/attendance" }, { label: "Holidays", route: "/(tabs)/HR/holiday" },
+    ] },
+    { title: "Sales", icon: "cart-outline", items: [
+      { label: "Dashboard", route: "/(tabs)/Sales/Dashboard" }, { label: "Customers", route: "/(tabs)/Sales/Customers" },
+      { label: "Customer Groups", route: "/(tabs)/Sales/CustomerGroups" }, { label: "Products", route: "/(tabs)/Sales/Products" },
+      { label: "Price Rules", route: "/(tabs)/Sales/PriceRules" }, { label: "Salespersons", route: "/(tabs)/Sales/Salespersons" },
+      { label: "Quotations", route: "/(tabs)/Sales/Quotations" }, { label: "Orders", route: "/(tabs)/Sales/Orders" },
+      { label: "Deliveries", route: "/(tabs)/Sales/Deliveries" }, { label: "Invoices", route: "/(tabs)/Sales/Invoices" },
+      { label: "Payments", route: "/(tabs)/Sales/Payments" }, { label: "Credit Notes", route: "/(tabs)/Sales/CreditNotes" },
+      { label: "Commissions", route: "/(tabs)/Sales/Commissions" }, { label: "Reports", route: "/(tabs)/Sales/Reports" },
+    ] },
+    { title: "Transaction", icon: "swap-horizontal-outline", items: [
+      { label: "Transactions", route: "/(tabs)/Transaction/Transactions" }, { label: "Approvals", route: "/(tabs)/Transaction/Approvals" },
+      { label: "Adjustments", route: "/(tabs)/Transaction/Adjustments" },
+    ] },
+    { title: "Payroll", icon: "cash-outline", items: [
+      { label: "Dashboard — Coming soon", route: "/(tabs)/Payroll/PayrollReports" }, { label: "Periods", route: "/(tabs)/Payroll/PayrollPeriod" },
+      { label: "Components", route: "/(tabs)/Payroll/SalaryComponent" }, { label: "Generate Payroll", route: "/(tabs)/Payroll/PayrollGeneration" },
+      { label: "Payroll List", route: "/(tabs)/Payroll/PayrollReports" }, { label: "Loans", route: "/(tabs)/Payroll/EmployeeLoan" },
+      { label: "Payments", route: "/(tabs)/Payroll/SalaryPayment" }, { label: "Reports", route: "/(tabs)/Payroll/PayrollReports" },
+    ] },
+    { title: "Inventory", icon: "cube-outline", items: [{ label: "Inventory — Coming soon", route: "/(tabs)/Inventory/index" }] },
+    { title: "Purchase", icon: "bag-handle-outline", items: [{ label: "Purchase — Coming soon", route: "/(tabs)/Purchase/index" }] },
+    { title: "CRM", icon: "people-outline", items: [{ label: "User Management", route: "/(tabs)/CRM/userManagement" }] },
+    { title: "Projects", icon: "briefcase-outline", items: [{ label: "Projects — Coming soon", route: "/(tabs)/Projects/index" }] },
+    { title: "Reports", icon: "bar-chart-outline", items: [
+      { label: "Income Statement", route: "/(tabs)/Reports/IncomeStatement" }, { label: "Balance Sheet", route: "/(tabs)/Reports/BalanceSheet" },
+      { label: "Cash Flow Report", route: "/(tabs)/Reports/CashFlowReport" }, { label: "Trial Balance", route: "/(tabs)/Reports/TrialBalance" },
+      { label: "General Ledger", route: "/(tabs)/Reports/GeneralLedger" }, { label: "Chart Of Accounts — Coming soon", route: "/(tabs)/Reports/GeneralLedger" },
+      { label: "Journal Entries", route: "/(tabs)/Reports/JournalEntries" }, { label: "AR Aging", route: "/(tabs)/Reports/ARAging" },
+    ] },
+    { title: "Security", icon: "shield-outline", items: [
+      { label: "My Profile — Coming soon", route: "/(tabs)/Security/profile" }, { label: "User List — Coming soon", route: "/(tabs)/Security/users" },
+      { label: "Roles & Permissions — Coming soon", route: "/(tabs)/Security/roles" }, { label: "Audit Logs — Coming soon", route: "/(tabs)/Security/auditLogs" },
+    ] },
   ];
 
   const go = (path: string) => {
@@ -123,6 +83,12 @@ export default function TabLayout() {
 
   const handleMenuPress = () => {
     setSidebarVisible(!sidebarVisible);
+  };
+
+  const handleLogout = async () => {
+    await AsyncStorage.multiRemove(["token", "user_token", "refresh_token"]);
+    setSidebarVisible(false);
+    router.replace("/" as any);
   };
 
   const handleDashboardPress = () => {
@@ -190,7 +156,7 @@ export default function TabLayout() {
           </ScrollView>
 
           <View style={styles.sidebarFooter}>
-            <TouchableOpacity style={styles.sidebarFooterBtn}>
+            <TouchableOpacity style={styles.sidebarFooterBtn} onPress={handleLogout}>
               <Ionicons name="log-out-outline" size={22} color="#fff" />
               <Text style={styles.sidebarFooterText}>Logout</Text>
             </TouchableOpacity>
